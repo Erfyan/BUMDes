@@ -1,0 +1,71 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'Outfit', system-ui, sans-serif;
+
+  --color-forest-50:  #f0faf2;
+  --color-forest-100: #d6f5de;
+  --color-forest-200: #aeeabd;
+  --color-forest-300: #77d697;
+  --color-forest-400: #4aba72;
+  --color-forest-500: #2e9c55;
+  --color-forest-600: #227c42;
+  --color-forest-700: #1d6237;
+  --color-forest-800: #1a4e2e;
+  --color-forest-900: #173f26;
+
+  --color-earth-50:  #fbf6ef;
+  --color-earth-100: #f4e8d6;
+  --color-earth-200: #e8ceac;
+  --color-earth-300: #d9ae7c;
+  --color-earth-400: #cc9157;
+  --color-earth-500: #b97638;
+  --color-earth-600: #9b5f2d;
+  --color-earth-700: #7d4a25;
+  --color-earth-800: #623a1d;
+  --color-earth-900: #4d2e17;
+
+  --color-cream-50:  #fdfaf5;
+  --color-cream-100: #f9f3e5;
+  --color-cream-200: #f1e4c5;
+}
+
+html {
+  font-family: 'Outfit', system-ui, sans-serif;
+  scroll-behavior: smooth;
+  background-color: #fdfaf5;
+}
+
+h1, h2, h3, h4 {
+  font-family: 'Fraunces', Georgia, serif;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #77d697;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #4aba72;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

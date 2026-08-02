@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "BUMDes Coppo Awi"
+description = "Website BUMDes Coppo Awi dengan katalog produk desa, informasi profil, berita, kontak, dan area admin sesuai desain yang diunggah."
+version = "1.0.0"
+id = "artifacts/bumdes-coppo-awi"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18503
+
+[services.development]
+run = "pnpm --filter @workspace/bumdes-coppo-awi run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/bumdes-coppo-awi", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/bumdes-coppo-awi/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18503"
+BASE_PATH = "/"
