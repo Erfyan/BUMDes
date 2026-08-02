@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "pnpm run build && pnpm run start",
+    "dev": "dotenv -- pnpm run build && dotenv -- pnpm run start",
     "build": "node ./build.mjs",
     "start": "node --enable-source-maps ./dist/index.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
@@ -13,8 +13,10 @@
   "dependencies": {
     "@workspace/api-zod": "workspace:*",
     "@workspace/db": "workspace:*",
+    "@workspace/supabase": "workspace:*",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
+    "dotenv-cli": "^11.0.0",
     "drizzle-orm": "catalog:",
     "express": "^5.2.1",
     "multer": "^2.2.0",

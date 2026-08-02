@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, useEffect, type FormEvent } from 'react'
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query'
 import {
   getListNewsQueryKey,
@@ -19,6 +19,7 @@ import {
 
 type Page =
   | 'home' | 'profile' | 'catalog' | 'product-detail' | 'contact'
+  | 'news' | 'news-detail'
   | 'admin-login' | 'admin-dashboard' | 'admin-products' | 'admin-news'
 
 interface Product {
@@ -38,8 +39,10 @@ interface NewsItem {
   title: string
   date: string
   excerpt: string
+  content?: string
   image: string
   category: string
+  author?: string
 }
 
 // ─── Seed Data ─────────────────────────────────────────────────────────────
@@ -60,9 +63,66 @@ const INIT_PRODUCTS: Product[] = [
 ]
 
 const INIT_NEWS: NewsItem[] = [
-  { id: 1, title: 'BUMDes Coppo Awi Raih Penghargaan BUMDes Terbaik Kabupaten 2024', date: '2024-11-15', excerpt: 'BUMDes Coppo Awi berhasil meraih penghargaan BUMDes terbaik tingkat kabupaten atas inovasi pengelolaan dan peningkatan ekonomi masyarakat desa.', image: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=600&h=400&fit=crop&auto=format', category: 'Prestasi' },
-  { id: 2, title: 'Peluncuran Katalog Digital Produk BUMDes Coppo Awi', date: '2024-12-01', excerpt: 'Dengan dukungan tim KKN Tematik, BUMDes Coppo Awi kini hadir secara digital untuk memperluas jangkauan pemasaran produk unggulan desa.', image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop&auto=format', category: 'Digitalisasi' },
-  { id: 3, title: 'Pelatihan Pengolahan Hasil Pertanian untuk Warga Desa', date: '2024-10-20', excerpt: 'BUMDes menyelenggarakan pelatihan pengolahan hasil pertanian guna meningkatkan nilai tambah produk lokal dan pendapatan anggota.', image: 'https://images.unsplash.com/photo-1471193945509-9ad0617afabf?w=600&h=400&fit=crop&auto=format', category: 'Kegiatan' },
+  {
+    id: 1,
+    title: 'BUMDes Coppo Awi Raih Penghargaan BUMDes Terbaik Kabupaten 2024',
+    date: '2024-11-15',
+    excerpt: 'BUMDes Coppo Awi berhasil meraih penghargaan BUMDes terbaik tingkat kabupaten atas inovasi pengelolaan dan peningkatan ekonomi masyarakat desa.',
+    content: 'BUMDes Coppo Awi kembali menorehkan prestasi membanggakan di penghujung tahun 2024. Dalam ajang penghargaan tahunan yang diselenggarakan oleh Dinas Pemberdayaan Masyarakat Desa Kabupaten Barru, BUMDes Coppo Awi berhasil menyabet gelar "BUMDes Terbaik Tingkat Kabupaten" atas inovasi dan pencapaiannya sepanjang tahun ini.\n\nPenghargaan ini diterima langsung oleh Direktur BUMDes, Bapak Ahmad Syamsul, dalam sebuah seremoni yang berlangsung di Aula Kantor Bupati Barru pada 15 November 2024. Penilaian dilakukan berdasarkan sejumlah indikator, mulai dari tata kelola keuangan, pengembangan unit usaha, hingga dampak nyata terhadap perekonomian warga desa.\n\n"Penghargaan ini bukan milik pengurus semata, melainkan milik seluruh masyarakat Desa Coppo Awi yang telah bahu-membahu membangun BUMDes kita," ungkap Bapak Ahmad Syamsul dengan bangga.\n\nSalah satu faktor yang menjadi poin penilaian utama adalah peluncuran platform digital BUMDes Coppo Awi yang dikembangkan bersama tim KKN Tematik Universitas Hasanuddin. Platform ini memungkinkan produk-produk unggulan desa dijangkau oleh konsumen di seluruh Kabupaten Barru bahkan hingga ke luar daerah.\n\nKe depan, BUMDes Coppo Awi berkomitmen untuk terus berinovasi dan meningkatkan kualitas layanan demi kesejahteraan masyarakat desa.',
+    image: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=800&h=500&fit=crop&auto=format',
+    category: 'Prestasi',
+    author: 'Tim Redaksi BUMDes',
+  },
+  {
+    id: 2,
+    title: 'Peluncuran Katalog Digital Produk BUMDes Coppo Awi',
+    date: '2024-12-01',
+    excerpt: 'Dengan dukungan tim KKN Tematik, BUMDes Coppo Awi kini hadir secara digital untuk memperluas jangkauan pemasaran produk unggulan desa.',
+    content: 'Memasuki era digitalisasi, BUMDes Coppo Awi melakukan lompatan besar dengan meluncurkan katalog digital resmi yang dapat diakses oleh siapa saja dan dari mana saja. Peluncuran ini dilakukan pada 1 Desember 2024 dan menjadi momen bersejarah bagi perkembangan BUMDes.\n\nKatalog digital ini dikembangkan selama tiga bulan penuh oleh tim KKN Tematik Universitas Hasanuddin bersama pengurus BUMDes. Platform ini menampilkan seluruh produk unggulan dari empat unit usaha: Unit Pertanian, Unit Peternakan, Unit Kerajinan, dan Unit Kuliner.\n\nFitur unggulan platform ini antara lain pencarian produk, filter berdasarkan kategori, informasi stok real-time, hingga tombol pemesanan langsung melalui WhatsApp. Hal ini memudahkan konsumen untuk berinteraksi dengan BUMDes tanpa harus datang langsung ke desa.\n\n"Kami berharap kehadiran platform digital ini dapat memperluas pasar produk desa kami hingga ke seluruh Indonesia," ujar Ibu Rahmawati, Sekretaris BUMDes Coppo Awi.\n\nSejak diluncurkan, trafik pemesanan melalui WhatsApp meningkat hampir 40% dibandingkan bulan sebelumnya. Ini menjadi bukti bahwa digitalisasi adalah langkah yang tepat untuk BUMDes Coppo Awi.',
+    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&h=500&fit=crop&auto=format',
+    category: 'Digitalisasi',
+    author: 'Tim KKN Tematik UNHAS',
+  },
+  {
+    id: 3,
+    title: 'Pelatihan Pengolahan Hasil Pertanian untuk Warga Desa',
+    date: '2024-10-20',
+    excerpt: 'BUMDes menyelenggarakan pelatihan pengolahan hasil pertanian guna meningkatkan nilai tambah produk lokal dan pendapatan anggota.',
+    content: 'Dalam rangka meningkatkan kualitas sumber daya manusia di desa, BUMDes Coppo Awi bekerja sama dengan Dinas Pertanian Kabupaten Barru menyelenggarakan pelatihan pengolahan hasil pertanian pada 20 Oktober 2024.\n\nPelatihan yang berlangsung selama dua hari ini diikuti oleh 45 anggota aktif BUMDes dari berbagai unit usaha. Materi yang disampaikan meliputi teknik fermentasi produk, pengemasan higienis, labeling produk, dan strategi penetapan harga yang kompetitif.\n\nNarasumber utama dalam pelatihan ini adalah Ir. Hendra Wijaya, M.Si., pakar agroindustri dari Universitas Hasanuddin, yang membagikan pengetahuan praktisnya dalam mengolah bahan baku pertanian menjadi produk bernilai jual tinggi.\n\n"Dengan pengolahan yang tepat, beras organik biasa bisa dijual 3x lebih mahal sebagai beras premium bersertifikat organik," jelas Ir. Hendra kepada peserta pelatihan.\n\nPeserta sangat antusias dan aktif selama pelatihan. Beberapa anggota bahkan langsung mempraktikkan pembuatan produk olahan seperti tepung beras organik, kopi bubuk premium, dan keripik tempe yang akan segera dipasarkan melalui platform digital BUMDes.',
+    image: 'https://images.unsplash.com/photo-1471193945509-9ad0617afabf?w=800&h=500&fit=crop&auto=format',
+    category: 'Kegiatan',
+    author: 'Bapak Sudirman',
+  },
+  {
+    id: 4,
+    title: 'Panen Raya Beras Organik: Hasil Melimpah di Musim Ini',
+    date: '2024-09-10',
+    excerpt: 'Unit Pertanian BUMDes Coppo Awi berhasil mencatat rekor panen beras organik tertinggi sepanjang sejarah pada musim tanam 2024.',
+    content: 'Musim panen September 2024 menjadi momen yang menggembirakan bagi Unit Pertanian BUMDes Coppo Awi. Sawah-sawah organik di Desa Coppo Awi menghasilkan gabah dengan produktivitas 6,5 ton per hektar, melampaui rata-rata nasional yang hanya 5,2 ton per hektar.\n\nKeberhasilan ini tidak lepas dari penerapan metode pertanian organik terpadu yang telah dilaksanakan secara konsisten selama dua musim tanam. Penggunaan pupuk kompos buatan sendiri, pengairan yang teratur, dan pemilihan bibit unggul lokal menjadi faktor kunci keberhasilan ini.\n\nPanen raya dilaksanakan secara gotong-royong dengan melibatkan seluruh anggota unit pertanian. Suasana hangat dan penuh kekeluargaan mewarnai pagi hari di petak-petak sawah yang menguning.\n\n"Ini adalah buah dari kerja keras kita bersama. Kita buktikan bahwa pertanian organik bisa lebih produktif dari pertanian konvensional," ujar Bapak Sudirman, Kepala Unit Pertanian BUMDes Coppo Awi dengan senyum bangga.\n\nHasil panen akan segera diproses dan dikemas untuk dipasarkan sebagai Beras Organik Premium BUMDes Coppo Awi, tersedia dalam kemasan 1 kg, 5 kg, dan 10 kg.',
+    image: 'https://images.unsplash.com/photo-1536054428-a03c7b58c7a0?w=800&h=500&fit=crop&auto=format',
+    category: 'Pertanian',
+    author: 'Bapak Sudirman',
+  },
+  {
+    id: 5,
+    title: 'Kerajinan Bambu Coppo Awi Tembus Pasar Ekspor',
+    date: '2024-08-05',
+    excerpt: 'Produk anyaman bambu handmade dari Unit Kerajinan BUMDes Coppo Awi berhasil diminati oleh pembeli dari Malaysia dan Singapura.',
+    content: 'Kabar membanggakan datang dari Unit Kerajinan BUMDes Coppo Awi. Produk anyaman bambu handmade yang selama ini hanya dipasarkan di tingkat lokal, kini berhasil menembus pasar internasional setelah mendapat perhatian dari pembeli asal Malaysia dan Singapura.\n\nTerobosan ini bermula dari pameran produk UMKM Nasional yang diikuti BUMDes Coppo Awi pada Juli 2024 di Makassar. Keunikan desain yang memadukan estetika tradisional Sulawesi dengan sentuhan modern membuat produk-produk ini menarik perhatian banyak pengunjung, termasuk beberapa buyer internasional.\n\nProduk yang paling diminati antara lain tas anyaman bambu ukuran medium, lampu hias etnik, dan set dekorasi meja. Harga jual produk ekspor berkisar antara Rp 150.000 hingga Rp 500.000 per item.\n\n"Kami tidak menyangka produk kami bisa sampai ke mancanegara. Ini motivasi besar bagi para pengrajin di desa kami untuk terus berkarya," ungkap Ibu Sumiati, Kepala Unit Kerajinan BUMDes Coppo Awi.\n\nUntuk memenuhi permintaan yang terus meningkat, BUMDes Coppo Awi berencana membuka bengkel kerajinan baru dan merekrut lebih banyak pengrajin dari kalangan pemuda desa.',
+    image: 'https://images.unsplash.com/photo-1574968986074-45c44a449e1d?w=800&h=500&fit=crop&auto=format',
+    category: 'Prestasi',
+    author: 'Ibu Sumiati',
+  },
+  {
+    id: 6,
+    title: 'Program Beasiswa Anak Petani dari Dana BUMDes',
+    date: '2024-07-17',
+    excerpt: 'BUMDes Coppo Awi mengalokasikan sebagian keuntungan untuk program beasiswa bagi anak-anak anggota yang berprestasi.',
+    content: 'Sebagai wujud komitmen terhadap pengembangan sumber daya manusia desa, BUMDes Coppo Awi meluncurkan program beasiswa pendidikan bagi anak-anak anggota yang berprestasi. Program ini didanai dari alokasi keuntungan bersih BUMDes tahun 2023.\n\nPada tahap pertama ini, sebanyak 12 siswa berprestasi dari jenjang SD hingga SMA mendapatkan beasiswa senilai total Rp 36.000.000. Penerima beasiswa dipilih berdasarkan kriteria prestasi akademik dan kondisi ekonomi keluarga.\n\nPenyerahan beasiswa dilaksanakan pada 17 Juli 2024 bertepatan dengan peringatan Hari Koperasi Nasional, dan disaksikan langsung oleh Kepala Desa Coppo Awi serta tokoh masyarakat setempat.\n\n"Investasi terbaik adalah investasi untuk generasi penerus. Kami ingin anak-anak desa kami bisa meraih mimpi setinggi-tingginya," tutur Bapak Ahmad Syamsul, Direktur BUMDes Coppo Awi.\n\nProgram ini rencananya akan berlanjut setiap tahun dengan jumlah penerima yang terus ditingkatkan seiring dengan pertumbuhan keuntungan BUMDes.',
+    image: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800&h=500&fit=crop&auto=format',
+    category: 'Sosial',
+    author: 'Ibu Rahmawati',
+  },
 ]
 
 // ─── Utils ─────────────────────────────────────────────────────────────────
@@ -109,89 +169,157 @@ function StockPill({ stock }: { stock: number }) {
   return <span className="text-xs text-forest-600 font-medium">Tersedia</span>
 }
 
+// ─── Top Bar (3 Logos) ─────────────────────────────────────────────────────
+
+function TopBar({ setPage }: { setPage: (p: Page) => void }) {
+  return (
+    <div className="topbar-gradient text-white shadow-lg">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3">
+        <div className="flex items-center justify-between gap-4">
+
+          {/* Logo 1 – Pemerintah Desa */}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center text-2xl shrink-0 backdrop-blur-sm shadow-inner">
+              🏛️
+            </div>
+            <div className="hidden sm:block text-left min-w-0">
+              <div className="text-[10px] text-green-200 font-medium uppercase tracking-wide leading-none">Pemerintah</div>
+              <div className="text-xs font-bold text-white leading-tight truncate" style={{ fontFamily: 'Fraunces, serif' }}>Desa Coppo Awi</div>
+              <div className="text-[10px] text-yellow-200 leading-none">Kab. Barru, Sulsel</div>
+            </div>
+          </div>
+
+          {/* Logo 2 – BUMDes Coppo Awi (Center / Main) */}
+          <button
+            onClick={() => setPage('home')}
+            className="flex flex-col items-center gap-1.5 group shrink-0 mx-auto"
+          >
+            <div className="relative">
+              <div className="w-16 h-16 rounded-2xl bg-white/20 border-2 border-white/40 flex items-center justify-center text-3xl shadow-xl group-hover:scale-105 transition-transform duration-200 backdrop-blur-sm">
+                🌿
+              </div>
+              {/* Glow ring */}
+              <div className="absolute inset-0 rounded-2xl bg-green-300/20 group-hover:bg-yellow-300/20 transition-colors blur-sm -z-10 scale-110" />
+            </div>
+            <div className="text-center">
+              <div className="text-[10px] text-green-200 font-medium uppercase tracking-widest leading-none">BUMDes</div>
+              <div className="text-sm font-bold text-white leading-tight" style={{ fontFamily: 'Fraunces, serif' }}>Coppo Awi</div>
+              <div className="text-[10px] text-yellow-200 leading-none">Est. 2019</div>
+            </div>
+          </button>
+
+          {/* Logo 3 – KKN Tematik UNHAS */}
+          <div className="flex items-center gap-2.5 min-w-0 justify-end">
+            <div className="hidden sm:block text-right min-w-0">
+              <div className="text-[10px] text-green-200 font-medium uppercase tracking-wide leading-none">KKN Tematik</div>
+              <div className="text-xs font-bold text-white leading-tight truncate" style={{ fontFamily: 'Fraunces, serif' }}>Unhas 2024</div>
+              <div className="text-[10px] text-yellow-200 leading-none">Universitas Hasanuddin</div>
+            </div>
+            <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center text-2xl shrink-0 backdrop-blur-sm shadow-inner">
+              🎓
+            </div>
+          </div>
+
+        </div>
+      </div>
+      {/* Gradient accent bottom line */}
+      <div className="h-0.5 bg-gradient-to-r from-green-400 via-yellow-300 to-amber-400 opacity-60" />
+    </div>
+  )
+}
+
 // ─── Navbar ────────────────────────────────────────────────────────────────
 
 function Navbar({ page, setPage }: { page: Page; setPage: (p: Page) => void }) {
   const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
 
-  const navLinks: { label: string; page: Page }[] = [
-    { label: 'Beranda', page: 'home' },
-    { label: 'Profil', page: 'profile' },
-    { label: 'Katalog', page: 'catalog' },
-    { label: 'Kontak', page: 'contact' },
+  const navLinks: { label: string; page: Page; icon: string }[] = [
+    { label: 'Beranda', page: 'home', icon: '🏠' },
+    { label: 'Profil', page: 'profile', icon: '📋' },
+    { label: 'Katalog', page: 'catalog', icon: '🛒' },
+    { label: 'Berita', page: 'news', icon: '📰' },
+    { label: 'Kontak', page: 'contact', icon: '📞' },
   ]
 
   const isPublic = !page.startsWith('admin')
-
   if (!isPublic) return null
 
   return (
-    <nav className="sticky top-0 z-50 bg-cream-50/95 backdrop-blur-sm border-b border-earth-100 shadow-sm">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <button
-            onClick={() => setPage('home')}
-            className="flex items-center gap-2.5 group"
-          >
-            <div className="w-9 h-9 rounded-xl bg-forest-700 flex items-center justify-center shadow-sm group-hover:bg-forest-600 transition-colors">
-              <span className="text-lg">🌿</span>
-            </div>
-            <div className="text-left">
-              <div className="text-xs text-forest-600 font-medium leading-none">BUMDes</div>
-              <div className="text-sm font-bold text-forest-900 leading-tight" style={{ fontFamily: 'Fraunces, serif' }}>Coppo Awi</div>
-            </div>
-          </button>
+    <div className="sticky top-0 z-50">
+      <nav className={`relative navbar-accent bg-white/95 backdrop-blur-md border-b border-forest-100 transition-shadow duration-300 ${scrolled ? 'shadow-lg' : 'shadow-sm'}`}>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="flex items-center justify-between h-14">
 
-          {/* Desktop nav */}
-          <div className="hidden md:flex items-center gap-1">
-            {navLinks.map(l => (
-              <button
-                key={l.page}
-                onClick={() => setPage(l.page)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150 ${
-                  page === l.page
-                    ? 'bg-forest-700 text-white'
-                    : 'text-stone-600 hover:bg-forest-50 hover:text-forest-700'
-                }`}
-              >
-                {l.label}
-              </button>
-            ))}
+            {/* Brand */}
+            <div className="flex items-center gap-2.5 cursor-pointer group" onClick={() => setPage('home')}>
+              <img src="/logo.png" alt="Logo BUMDes" className="w-8 h-8 object-contain group-hover:scale-105 transition-transform" />
+              <div className="hidden sm:block leading-none">
+                <div className="text-xs font-bold text-forest-700 tracking-wide uppercase">BUMDes</div>
+                <div className="text-sm font-black text-stone-800" style={{ fontFamily: 'Fraunces, serif' }}>Coppo Awi</div>
+              </div>
+            </div>
+
+            {/* Desktop nav */}
+            <div className="hidden md:flex items-center gap-0.5">
+              {navLinks.map(l => (
+                <button
+                  key={l.page}
+                  onClick={() => setPage(l.page)}
+                  className={`relative px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 group ${page === l.page
+                      ? 'text-white shadow-md'
+                      : 'text-stone-600 hover:text-forest-700'
+                    }`}
+                  style={page === l.page ? {
+                    background: 'linear-gradient(135deg, #16a34a, #4ade80 50%, #eab308)',
+                  } : {}}
+                >
+                  {page !== l.page && (
+                    <span className="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-forest-50" />
+                  )}
+                  <span className="relative">{l.label}</span>
+                </button>
+              ))}
+            </div>
+
+            {/* Mobile hamburger */}
+            <button
+              className="md:hidden p-2 rounded-xl hover:bg-forest-50 transition-colors"
+              onClick={() => setOpen(!open)}
+              aria-label="Toggle menu"
+            >
+              <div className="w-5 h-4 flex flex-col justify-between">
+                <span className={`h-0.5 bg-forest-700 rounded transition-all duration-300 ${open ? 'rotate-45 translate-y-1.5' : ''}`} />
+                <span className={`h-0.5 bg-forest-700 rounded transition-all duration-300 ${open ? 'opacity-0 scale-x-0' : ''}`} />
+                <span className={`h-0.5 bg-forest-700 rounded transition-all duration-300 ${open ? '-rotate-45 -translate-y-2' : ''}`} />
+              </div>
+            </button>
           </div>
 
-          {/* Mobile hamburger */}
-          <button
-            className="md:hidden p-2 rounded-lg hover:bg-forest-50 transition-colors"
-            onClick={() => setOpen(!open)}
-            aria-label="Toggle menu"
-          >
-            <div className="w-5 h-4 flex flex-col justify-between">
-              <span className={`h-0.5 bg-stone-700 rounded transition-all ${open ? 'rotate-45 translate-y-1.5' : ''}`} />
-              <span className={`h-0.5 bg-stone-700 rounded transition-all ${open ? 'opacity-0' : ''}`} />
-              <span className={`h-0.5 bg-stone-700 rounded transition-all ${open ? '-rotate-45 -translate-y-2' : ''}`} />
+          {/* Mobile menu */}
+          {open && (
+            <div className="md:hidden pb-4 border-t border-forest-100 mt-1 pt-3 space-y-1">
+              {navLinks.map(l => (
+                <button
+                  key={l.page}
+                  onClick={() => { setPage(l.page); setOpen(false) }}
+                  className={`w-full text-left px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-150 flex items-center gap-3 ${page === l.page
+                      ? 'text-white shadow-md'
+                      : 'text-stone-600 hover:bg-forest-50 hover:text-forest-700'
+                    }`}
+                  style={page === l.page ? {
+                    background: 'linear-gradient(135deg, #16a34a, #4ade80 50%, #eab308)',
+                  } : {}}
+                >
+                  <span>{l.icon}</span>
+                  {l.label}
+                </button>
+              ))}
             </div>
-          </button>
+          )}
         </div>
-
-        {/* Mobile menu */}
-        {open && (
-          <div className="md:hidden pb-3 border-t border-earth-100 mt-1 pt-2">
-            {navLinks.map(l => (
-              <button
-                key={l.page}
-                onClick={() => { setPage(l.page); setOpen(false) }}
-                className={`w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium mb-0.5 transition-colors ${
-                  page === l.page ? 'bg-forest-700 text-white' : 'text-stone-600 hover:bg-forest-50'
-                }`}
-              >
-                {l.label}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-    </nav>
+      </nav>
+    </div>
   )
 }
 
@@ -199,33 +327,36 @@ function Navbar({ page, setPage }: { page: Page; setPage: (p: Page) => void }) {
 
 function Footer({ setPage }: { setPage: (p: Page) => void }) {
   return (
-    <footer className="bg-forest-900 text-white mt-20">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 pb-8 border-b border-forest-700">
+    <footer className="mt-20 relative overflow-hidden text-white">
+      <div className="absolute inset-0 bg-forest-900" />
+      {/* Decorative gradient at the very top of footer */}
+      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-forest-500 via-earth-400 to-forest-500" />
+
+      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 pb-8 border-b border-white/10">
           {/* Brand */}
           <div className="sm:col-span-2 md:col-span-1">
-            <div className="flex items-center gap-2.5 mb-3">
-              <div className="w-8 h-8 rounded-lg bg-forest-600 flex items-center justify-center">
-                <span className="text-base">🌿</span>
-              </div>
+            <div className="flex items-center gap-3 mb-4">
+              <img src="/logo.png" alt="Logo BUMDes" className="w-12 h-12 object-contain" />
               <div>
-                <div className="text-xs text-forest-300">BUMDes</div>
-                <div className="font-bold text-sm" style={{ fontFamily: 'Fraunces, serif' }}>Coppo Awi</div>
+                <div className="text-[10px] text-green-300 font-semibold uppercase tracking-widest">BUMDes</div>
+                <div className="font-bold text-base bg-clip-text text-transparent bg-gradient-to-r from-white to-earth-200" style={{ fontFamily: 'Fraunces, serif' }}>Coppo Awi</div>
               </div>
             </div>
-            <p className="text-forest-300 text-sm leading-relaxed">
+            <p className="text-green-100/70 text-sm leading-relaxed mt-4">
               Badan Usaha Milik Desa yang bergerak dalam pengelolaan potensi ekonomi lokal untuk kesejahteraan masyarakat.
             </p>
           </div>
 
           {/* Quick links */}
           <div>
-            <h4 className="font-semibold text-sm text-forest-200 mb-3 uppercase tracking-wide">Navigasi</h4>
-            <ul className="space-y-2">
-              {(['home', 'profile', 'catalog', 'contact'] as Page[]).map(p => (
+            <h4 className="font-semibold text-sm text-earth-300 mb-4 uppercase tracking-wider">Navigasi</h4>
+            <ul className="space-y-2.5">
+              {(['home', 'profile', 'catalog', 'news', 'contact'] as Page[]).map(p => (
                 <li key={p}>
-                  <button onClick={() => setPage(p)} className="text-forest-300 hover:text-white text-sm transition-colors capitalize">
-                    {{ home: 'Beranda', profile: 'Profil', catalog: 'Katalog Produk', contact: 'Kontak' }[p as string]}
+                  <button onClick={() => setPage(p)} className="text-green-100/70 hover:text-earth-300 text-sm transition-colors capitalize flex items-center gap-2 group">
+                    <span className="w-1 h-1 rounded-full bg-earth-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    {{ home: 'Beranda', profile: 'Profil', catalog: 'Katalog Produk', news: 'Berita', contact: 'Kontak' }[p as string]}
                   </button>
                 </li>
               ))}
@@ -234,28 +365,45 @@ function Footer({ setPage }: { setPage: (p: Page) => void }) {
 
           {/* Units */}
           <div>
-            <h4 className="font-semibold text-sm text-forest-200 mb-3 uppercase tracking-wide">Unit Usaha</h4>
-            <ul className="space-y-2 text-sm text-forest-300">
+            <h4 className="font-semibold text-sm text-earth-300 mb-4 uppercase tracking-wider">Unit Usaha</h4>
+            <ul className="space-y-2.5 text-sm text-green-100/70">
               {['Unit Pertanian', 'Unit Peternakan', 'Unit Kerajinan', 'Unit Kuliner'].map(u => (
-                <li key={u}>{u}</li>
+                <li key={u} className="flex items-center gap-2">
+                  <span className="w-1 h-1 rounded-full bg-forest-500" />
+                  {u}
+                </li>
               ))}
             </ul>
           </div>
 
           {/* Contact */}
           <div>
-            <h4 className="font-semibold text-sm text-forest-200 mb-3 uppercase tracking-wide">Kontak</h4>
-            <ul className="space-y-2 text-sm text-forest-300">
-              <li className="flex gap-2"><span>📍</span> Desa Coppo Awi, Kec. Barru, Kab. Barru, Sulsel</li>
-              <li className="flex gap-2"><span>📞</span> +62 812-3456-7890</li>
-              <li className="flex gap-2"><span>✉️</span> bumdes.coppoawi@gmail.com</li>
+            <h4 className="font-semibold text-sm text-earth-300 mb-4 uppercase tracking-wider">Kontak</h4>
+            <ul className="space-y-3 text-sm text-green-100/70">
+              <li className="flex items-start gap-3">
+                <span className="text-earth-400 mt-0.5">📍</span>
+                <span className="leading-relaxed">Desa Gattareng, Kec. Marioriwawo, Kab. Soppeng, Sulsel</span>
+              </li>
+              <li className="flex items-center gap-3">
+                <span className="text-earth-400">📞</span>
+                +62 812-3456-7890
+              </li>
+              <li className="flex items-center gap-3">
+                <span className="text-earth-400">✉️</span>
+                bumdes.coppoawi@gmail.com
+              </li>
             </ul>
           </div>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-forest-400">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-green-100/50">
           <p>© 2024 BUMDes Coppo Awi. Hak cipta dilindungi.</p>
-          <p>Dikembangkan oleh Tim KKN Tematik Universitas Hasanuddin</p>
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] uppercase tracking-wider">Dikembangkan oleh</span>
+            <span className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-white font-medium">
+              KKN Tematik UNHAS
+            </span>
+          </div>
         </div>
       </div>
     </footer>
@@ -317,37 +465,41 @@ function HomePage({ setPage, products, setSelectedProduct }: {
   return (
     <div>
       {/* Hero */}
-      <section className="relative min-h-[92vh] flex items-center overflow-hidden bg-forest-900">
+      <section className="relative min-h-[92vh] flex items-center overflow-hidden" style={{ background: 'linear-gradient(135deg, #14532d 0%, #166534 25%, #15803d 50%, #a16207 80%, #713f12 100%)' }}>
         <img
-          src="https://images.unsplash.com/photo-1500076001090-7a0b6041a2c7?w=1600&h=900&fit=crop&auto=format"
-          alt="Pemandangan sawah desa"
-          className="absolute inset-0 w-full h-full object-cover opacity-40"
+          src="/bumdes_bg.png"
+          alt="Latar belakang kegiatan BUMDes"
+          className="absolute inset-0 w-full h-full object-cover opacity-35"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-forest-900/20 via-transparent to-forest-900/80" />
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, rgba(20,83,45,0.3) 0%, transparent 40%, rgba(20,83,45,0.85) 100%)' }} />
+        {/* Gradient orbs */}
+        <div className="absolute top-20 right-20 w-64 h-64 rounded-full opacity-20 blur-3xl" style={{ background: 'radial-gradient(circle, #facc15, transparent)' }} />
+        <div className="absolute bottom-40 left-10 w-48 h-48 rounded-full opacity-15 blur-3xl" style={{ background: 'radial-gradient(circle, #4ade80, transparent)' }} />
+
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-20 md:py-32">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 bg-forest-700/80 text-forest-100 text-xs font-medium px-3 py-1.5 rounded-full mb-6 border border-forest-600/50 backdrop-blur-sm">
-              <span className="w-1.5 h-1.5 bg-forest-300 rounded-full animate-pulse" />
+            <div className="inline-flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-full mb-6 border backdrop-blur-sm" style={{ background: 'rgba(255,255,255,0.15)', borderColor: 'rgba(255,255,255,0.3)', color: '#d1fae5' }}>
+              <span className="w-1.5 h-1.5 bg-green-300 rounded-full animate-pulse" />
               Badan Usaha Milik Desa Coppo Awi
             </div>
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-white leading-tight mb-5" style={{ fontFamily: 'Fraunces, serif' }}>
               Dari Desa,
               <br />
-              <span className="text-forest-300">Untuk Semua</span>
+              <span style={{ background: 'linear-gradient(90deg, #86efac, #fde047)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Untuk Semua</span>
             </h1>
-            <p className="text-forest-100 text-base sm:text-lg leading-relaxed mb-8 max-w-xl">
+            <p className="text-green-100 text-base sm:text-lg leading-relaxed mb-8 max-w-xl">
               Produk unggulan berkualitas dari unit-unit usaha BUMDes Coppo Awi — pertanian organik, peternakan, kerajinan tangan, dan kuliner lokal.
             </p>
             <div className="flex flex-wrap gap-3">
               <button
                 onClick={() => setPage('catalog')}
-                className="px-6 py-3 bg-forest-500 hover:bg-forest-400 text-white font-semibold rounded-xl transition-colors shadow-lg shadow-forest-900/30 text-sm"
+                className="gradient-btn px-6 py-3 text-white font-semibold rounded-xl transition-all shadow-lg text-sm hover:scale-105"
               >
                 Lihat Produk Kami →
               </button>
               <button
                 onClick={() => setPage('profile')}
-                className="px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-xl border border-white/20 backdrop-blur-sm transition-colors text-sm"
+                className="px-6 py-3 text-white font-semibold rounded-xl border border-white/20 backdrop-blur-sm transition-all text-sm hover:bg-white/20"
               >
                 Tentang BUMDes
               </button>
@@ -356,7 +508,7 @@ function HomePage({ setPage, products, setSelectedProduct }: {
         </div>
 
         {/* Stats bar */}
-        <div className="absolute bottom-0 left-0 right-0 bg-forest-900/80 backdrop-blur-sm border-t border-forest-700/50">
+        <div className="absolute bottom-0 left-0 right-0 backdrop-blur-md border-t" style={{ background: 'rgba(20,83,45,0.75)', borderColor: 'rgba(255,255,255,0.1)' }}>
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4">
             <div className="grid grid-cols-3 gap-4 text-center">
               {[
@@ -365,8 +517,8 @@ function HomePage({ setPage, products, setSelectedProduct }: {
                 { value: '120+', label: 'Anggota Aktif' },
               ].map(s => (
                 <div key={s.label}>
-                  <div className="text-xl sm:text-2xl font-bold text-white" style={{ fontFamily: 'Fraunces, serif' }}>{s.value}</div>
-                  <div className="text-xs text-forest-300">{s.label}</div>
+                  <div className="text-xl sm:text-2xl font-bold" style={{ fontFamily: 'Fraunces, serif', background: 'linear-gradient(90deg, #86efac, #fde047)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>{s.value}</div>
+                  <div className="text-xs text-green-300">{s.label}</div>
                 </div>
               ))}
             </div>
@@ -432,7 +584,7 @@ function HomePage({ setPage, products, setSelectedProduct }: {
             <div className="flex flex-wrap gap-3">
               <button
                 onClick={() => setPage('profile')}
-                className="px-5 py-2.5 bg-forest-700 text-white text-sm font-medium rounded-xl hover:bg-forest-600 transition-colors"
+                className="gradient-btn px-5 py-2.5 text-white text-sm font-semibold rounded-xl hover:scale-105 transition-all shadow-md"
               >
                 Profil Lengkap
               </button>
@@ -440,47 +592,58 @@ function HomePage({ setPage, products, setSelectedProduct }: {
                 href={waLink()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-5 py-2.5 border border-forest-300 text-forest-700 text-sm font-medium rounded-xl hover:bg-forest-50 transition-colors"
+                className="px-5 py-2.5 border border-forest-300 text-forest-700 text-sm font-semibold rounded-xl hover:bg-forest-50 transition-colors flex items-center gap-2"
               >
                 💬 Chat WhatsApp
               </a>
             </div>
           </div>
-          <div className="relative">
-            <div className="rounded-2xl overflow-hidden aspect-[4/3] bg-earth-100">
+          <div>
+            <div className="rounded-2xl overflow-hidden aspect-[4/3] shadow-lg">
               <img
                 src="https://images.unsplash.com/photo-1471193945509-9ad0617afabf?w=700&h=500&fit=crop&auto=format"
                 alt="Kegiatan BUMDes"
                 className="w-full h-full object-cover"
               />
             </div>
-            <div className="absolute -bottom-4 -left-4 bg-forest-700 text-white rounded-xl p-4 shadow-lg">
-              <div className="text-2xl font-bold" style={{ fontFamily: 'Fraunces, serif' }}>5+</div>
-              <div className="text-forest-200 text-xs">Tahun beroperasi</div>
+            <div className="grid grid-cols-3 gap-3 mt-4">
+              {[
+                { val: '5+', label: 'Tahun Beroperasi', bg: 'bg-forest-50 border-forest-100', text: 'text-forest-700' },
+                { val: '120+', label: 'Anggota Aktif', bg: 'bg-earth-50 border-earth-100', text: 'text-earth-700' },
+                { val: '4', label: 'Unit Usaha', bg: 'bg-amber-50 border-amber-100', text: 'text-amber-700' },
+              ].map(s => (
+                <div key={s.label} className={`border rounded-xl p-3 text-center ${s.bg}`}>
+                  <div className={`text-lg font-bold ${s.text}`} style={{ fontFamily: 'Fraunces, serif' }}>{s.val}</div>
+                  <div className="text-xs text-stone-500 leading-tight mt-0.5">{s.label}</div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
       {/* CTA Banner */}
-      <section className="bg-forest-700 py-14">
-        <div className="max-w-2xl mx-auto px-4 sm:px-6 text-center">
+      <section className="relative py-16 overflow-hidden" style={{ background: 'linear-gradient(135deg, #15803d 0%, #22c55e 40%, #eab308 80%, #a16207 100%)' }}>
+        {/* Decorative orbs */}
+        <div className="absolute top-0 right-0 w-64 h-64 rounded-full opacity-20 blur-3xl" style={{ background: 'radial-gradient(circle, #fde047, transparent)' }} />
+        <div className="absolute bottom-0 left-0 w-48 h-48 rounded-full opacity-15 blur-3xl" style={{ background: 'radial-gradient(circle, #ffffff, transparent)' }} />
+        <div className="relative max-w-2xl mx-auto px-4 sm:px-6 text-center">
           <h2 className="text-2xl sm:text-3xl font-bold text-white mb-3" style={{ fontFamily: 'Fraunces, serif' }}>
             Pesan Produk Langsung dari Desa
           </h2>
-          <p className="text-forest-200 text-sm mb-7">
+          <p className="text-green-100 text-sm mb-7">
             Hubungi kami via WhatsApp atau isi form pemesanan. Pengiriman tersedia untuk area Kabupaten Barru dan sekitarnya.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <button
               onClick={() => setPage('catalog')}
-              className="px-6 py-3 bg-white text-forest-700 font-semibold rounded-xl hover:bg-forest-50 transition-colors text-sm"
+              className="px-6 py-3 bg-white text-forest-700 font-semibold rounded-xl hover:bg-forest-50 transition-all text-sm shadow-lg hover:scale-105"
             >
               Belanja Sekarang
             </button>
             <button
               onClick={() => setPage('contact')}
-              className="px-6 py-3 bg-forest-600 text-white font-semibold rounded-xl border border-forest-500 hover:bg-forest-500 transition-colors text-sm"
+              className="px-6 py-3 bg-white/20 text-white font-semibold rounded-xl border border-white/30 hover:bg-white/30 transition-all text-sm backdrop-blur-sm"
             >
               Hubungi Kami
             </button>
@@ -491,9 +654,95 @@ function HomePage({ setPage, products, setSelectedProduct }: {
   )
 }
 
+// ─── Page Header (Shared) ──────────────────────────────────────────────────
+
+function PageHeader({ title, subtitle, icon, breadcrumbs, setPage, image }: {
+  title: string
+  subtitle?: string
+  icon?: string
+  image?: string
+  breadcrumbs?: Array<{ label: string; page?: Page }>
+  setPage?: (p: Page) => void
+}) {
+  return (
+    <div className="relative overflow-hidden min-h-[180px] flex flex-col justify-end" style={{ background: 'linear-gradient(135deg, #14532d 0%, #15803d 55%, #a16207 100%)' }}>
+      {/* Background photo */}
+      {image && (
+        <img
+          src={image}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover"
+          style={{ opacity: 0.28 }}
+        />
+      )}
+      {/* Gradient overlay */}
+      <div
+        className="absolute inset-0"
+        style={{ background: 'linear-gradient(to top, rgba(20,83,45,0.90) 0%, rgba(20,83,45,0.55) 50%, rgba(20,83,45,0.35) 100%)' }}
+      />
+      {/* Yellow glow orb */}
+      <div className="absolute top-0 right-0 w-72 h-72 -translate-y-1/3 translate-x-1/4 rounded-full opacity-15 blur-3xl" style={{ background: '#fde047' }} />
+
+      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-10 w-full">
+        {breadcrumbs && (
+          <nav className="flex items-center gap-1.5 text-xs text-green-300 mb-3 flex-wrap" aria-label="Breadcrumb">
+            {breadcrumbs.map((crumb, i) => (
+              <span key={crumb.label} className="flex items-center gap-1.5">
+                {i > 0 && <span className="text-green-500">›</span>}
+                {crumb.page && setPage ? (
+                  <button onClick={() => setPage!(crumb.page!)} className="hover:text-white transition-colors">
+                    {crumb.label}
+                  </button>
+                ) : (
+                  <span className="text-white font-medium">{crumb.label}</span>
+                )}
+              </span>
+            ))}
+          </nav>
+        )}
+        <div className="flex items-center gap-4">
+          {icon && (
+            <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-2xl backdrop-blur-sm shrink-0">
+              {icon}
+            </div>
+          )}
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-white" style={{ fontFamily: 'Fraunces, serif' }}>{title}</h1>
+            {subtitle && <p className="text-green-100/80 text-sm mt-1 max-w-lg leading-relaxed">{subtitle}</p>}
+          </div>
+        </div>
+      </div>
+      <div className="relative h-0.5 bg-gradient-to-r from-transparent via-earth-300 to-transparent opacity-60" />
+    </div>
+  )
+}
+
+// ─── Back To Top ─────────────────────────────────────────────────────────────
+
+function BackToTop() {
+  const [visible, setVisible] = useState(false)
+  useEffect(() => {
+    const fn = () => setVisible(window.scrollY > 500)
+    window.addEventListener('scroll', fn, { passive: true })
+    return () => window.removeEventListener('scroll', fn)
+  }, [])
+  return (
+    <button
+      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      aria-label="Kembali ke atas"
+      className={`fixed bottom-6 right-6 z-50 w-11 h-11 rounded-2xl text-white font-bold text-lg shadow-xl flex items-center justify-center transition-all duration-300 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
+        }`}
+      style={{ background: 'linear-gradient(135deg, #22c55e, #eab308)' }}
+    >
+      ↑
+    </button>
+  )
+}
+
 // ─── Profile Page ───────────────────────────────────────────────────────────
 
-function ProfilePage() {
+function ProfilePage({ setPage }: { setPage?: (p: Page) => void }) {
   const pengurus = [
     { jabatan: 'Direktur', nama: 'Bapak Ahmad Syamsul', foto: '👨‍💼' },
     { jabatan: 'Sekretaris', nama: 'Ibu Rahmawati', foto: '👩‍💼' },
@@ -505,24 +754,14 @@ function ProfilePage() {
   ]
 
   return (
-    <div>
-      {/* Hero */}
-      <section className="relative bg-forest-800 py-20 overflow-hidden">
-        <img
-          src="https://images.unsplash.com/photo-1500076001090-7a0b6041a2c7?w=1400&h=600&fit=crop&auto=format"
-          alt="Desa Coppo Awi"
-          className="absolute inset-0 w-full h-full object-cover opacity-20"
-        />
-        <div className="relative max-w-3xl mx-auto px-4 sm:px-6 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-forest-600 flex items-center justify-center text-3xl mx-auto mb-5 shadow-lg">🌿</div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-white mb-3" style={{ fontFamily: 'Fraunces, serif' }}>
-            Profil BUMDes Coppo Awi
-          </h1>
-          <p className="text-forest-200 text-sm leading-relaxed max-w-xl mx-auto">
-            Badan Usaha Milik Desa yang berdedikasi untuk mengembangkan potensi ekonomi lokal dan meningkatkan kesejahteraan masyarakat Desa Coppo Awi.
-          </p>
-        </div>
-      </section>
+    <div className="pb-12" style={{ background: 'linear-gradient(180deg, #f0fdf4 0%, #fefce8 100%)' }}>
+      <PageHeader
+        title="Profil BUMDes Coppo Awi"
+        subtitle="Badan Usaha Milik Desa yang berdedikasi untuk mengembangkan potensi ekonomi lokal dan meningkatkan kesejahteraan masyarakat Desa Coppo Awi."
+        icon="🌿"
+        image="https://images.unsplash.com/photo-1500076001090-7a0b6041a2c7?w=1400&h=400&fit=crop&auto=format"
+        breadcrumbs={[{ label: 'Beranda' }, { label: 'Profil' }]}
+      />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-14">
         {/* Sejarah */}
@@ -546,8 +785,8 @@ function ProfilePage() {
         <section>
           <h2 className="text-2xl font-bold text-stone-800 mb-5" style={{ fontFamily: 'Fraunces, serif' }}>Visi & Misi</h2>
           <div className="grid md:grid-cols-2 gap-6">
-            <div className="bg-forest-700 text-white rounded-2xl p-7">
-              <div className="text-forest-300 text-xs font-semibold uppercase tracking-widest mb-3">Visi</div>
+            <div className="text-white rounded-2xl p-7 shadow-md" style={{ background: 'linear-gradient(135deg, #166534 0%, #ca8a04 100%)' }}>
+              <div className="text-earth-200 text-xs font-semibold uppercase tracking-widest mb-3">Visi</div>
               <p className="text-lg font-semibold leading-snug" style={{ fontFamily: 'Fraunces, serif' }}>
                 "Menjadi lembaga ekonomi desa yang mandiri, profesional, dan berkelanjutan untuk kesejahteraan masyarakat Desa Coppo Awi."
               </p>
@@ -633,60 +872,63 @@ function CatalogPage({ products, setPage, setSelectedProduct }: {
   ]
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
-      {/* Header */}
-      <div className="mb-8">
-        <p className="text-forest-600 text-sm font-medium uppercase tracking-widest mb-1">Semua Produk</p>
-        <h1 className="text-3xl sm:text-4xl font-bold text-stone-800" style={{ fontFamily: 'Fraunces, serif' }}>Katalog Produk</h1>
-        <p className="text-stone-500 text-sm mt-2">Temukan produk berkualitas langsung dari unit-unit usaha BUMDes</p>
+    <div>
+      <PageHeader
+        title="Katalog Produk"
+        subtitle="Temukan produk berkualitas langsung dari unit-unit usaha BUMDes Coppo Awi"
+        icon="🛒"
+        image="https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=1400&h=400&fit=crop&auto=format"
+        breadcrumbs={[{ label: 'Beranda', page: 'home' }, { label: 'Katalog' }]}
+        setPage={setPage}
+      />
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+        {/* Sticky Filter Bar */}
+        <div className="sticky top-16 z-30 bg-white/95 backdrop-blur-md rounded-2xl border border-forest-100 shadow-md p-4 mb-7">
+          <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+            <div className="relative flex-1 max-w-xs">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-sm">🔍</span>
+              <input
+                type="text"
+                placeholder="Cari produk..."
+                value={query}
+                onChange={e => setQuery(e.target.value)}
+                className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-earth-200 text-sm focus:outline-none focus:border-forest-400 focus:ring-2 focus:ring-forest-100 bg-white"
+              />
+            </div>
+            <div className="flex flex-wrap gap-2 flex-1">
+              {units.map(u => (
+                <button
+                  key={u.id}
+                  onClick={() => setActiveUnit(u.id)}
+                  className={`px-3 py-2 rounded-xl text-xs font-semibold transition-all ${activeUnit === u.id
+                      ? 'text-white shadow-sm'
+                      : 'bg-white border border-earth-200 text-stone-600 hover:border-forest-300 hover:text-forest-700'
+                    }`}
+                  style={activeUnit === u.id ? { background: 'linear-gradient(135deg, #16a34a, #eab308)' } : {}}
+                >
+                  {u.label}
+                </button>
+              ))}
+            </div>
+            <span className="text-xs text-stone-400 whitespace-nowrap font-medium">{filtered.length} produk</span>
+          </div>
+        </div>
+
+        {/* Grid */}
+        {filtered.length === 0 ? (
+          <div className="text-center py-20 text-stone-400">
+            <div className="text-4xl mb-3">🔎</div>
+            <p className="font-medium">Produk tidak ditemukan</p>
+            <p className="text-sm mt-1">Coba kata kunci lain atau ubah filter</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {filtered.map(p => (
+              <ProductCard key={p.id} product={p} onClick={() => { setSelectedProduct(p); setPage('product-detail') }} />
+            ))}
+          </div>
+        )}
       </div>
-
-      {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-3 mb-7">
-        <div className="relative flex-1 max-w-sm">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-sm">🔍</span>
-          <input
-            type="text"
-            placeholder="Cari produk..."
-            value={query}
-            onChange={e => setQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-earth-200 text-sm focus:outline-none focus:border-forest-400 focus:ring-2 focus:ring-forest-100 bg-white"
-          />
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {units.map(u => (
-            <button
-              key={u.id}
-              onClick={() => setActiveUnit(u.id)}
-              className={`px-3 py-2 rounded-xl text-xs font-medium transition-all ${
-                activeUnit === u.id
-                  ? 'bg-forest-700 text-white shadow-sm'
-                  : 'bg-white border border-earth-200 text-stone-600 hover:border-forest-300 hover:text-forest-700'
-              }`}
-            >
-              {u.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Count */}
-      <p className="text-xs text-stone-400 mb-5">{filtered.length} produk ditemukan</p>
-
-      {/* Grid */}
-      {filtered.length === 0 ? (
-        <div className="text-center py-20 text-stone-400">
-          <div className="text-4xl mb-3">🔎</div>
-          <p className="font-medium">Produk tidak ditemukan</p>
-          <p className="text-sm mt-1">Coba kata kunci lain atau ubah filter</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {filtered.map(p => (
-            <ProductCard key={p.id} product={p} onClick={() => { setSelectedProduct(p); setPage('product-detail') }} />
-          ))}
-        </div>
-      )}
     </div>
   )
 }
@@ -778,11 +1020,10 @@ function ProductDetailPage({ product, setPage, products, setSelectedProduct }: {
               href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={`flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm transition-colors shadow-sm ${
-                product.stock > 0
+              className={`flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm transition-colors shadow-sm ${product.stock > 0
                   ? 'bg-green-500 hover:bg-green-600 text-white'
                   : 'bg-stone-100 text-stone-400 cursor-not-allowed pointer-events-none'
-              }`}
+                }`}
             >
               <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" /></svg>
               {product.stock > 0 ? 'Pesan via WhatsApp' : 'Stok Habis'}
@@ -814,7 +1055,7 @@ function ProductDetailPage({ product, setPage, products, setSelectedProduct }: {
 
 // ─── Contact Page ───────────────────────────────────────────────────────────
 
-function ContactPage() {
+function ContactPage({ setPage }: { setPage?: (p: Page) => void }) {
   const [form, setForm] = useState({ nama: '', telepon: '', pesan: '' })
   const [sent, setSent] = useState(false)
 
@@ -827,99 +1068,103 @@ function ContactPage() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12">
-      <div className="mb-10 text-center">
-        <p className="text-forest-600 text-sm font-medium uppercase tracking-widest mb-2">Hubungi Kami</p>
-        <h1 className="text-3xl sm:text-4xl font-bold text-stone-800" style={{ fontFamily: 'Fraunces, serif' }}>Kontak & Pemesanan</h1>
-        <p className="text-stone-500 text-sm mt-2 max-w-md mx-auto">Sampaikan pertanyaan atau pesan Anda. Kami akan merespons melalui WhatsApp.</p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-8">
-        {/* Info */}
-        <div className="md:col-span-2 space-y-4">
-          {[
-            { icon: '📍', title: 'Alamat', detail: 'Desa Coppo Awi, Kecamatan Barru, Kabupaten Barru, Sulawesi Selatan 90711' },
-            { icon: '📞', title: 'WhatsApp', detail: '+62 812-3456-7890', link: 'https://wa.me/6281234567890' },
-            { icon: '✉️', title: 'Email', detail: 'bumdes.coppoawi@gmail.com', link: 'mailto:bumdes.coppoawi@gmail.com' },
-            { icon: '🕐', title: 'Jam Operasional', detail: 'Senin – Sabtu: 08.00 – 16.00 WITA' },
-          ].map(c => (
-            <div key={c.title} className="flex gap-4 bg-white border border-earth-100 rounded-xl p-4 shadow-sm">
-              <div className="text-xl mt-0.5">{c.icon}</div>
-              <div>
-                <div className="text-xs font-semibold text-stone-500 uppercase tracking-wide">{c.title}</div>
-                {c.link ? (
-                  <a href={c.link} target="_blank" rel="noopener noreferrer" className="text-sm text-forest-700 hover:underline mt-0.5 block">
-                    {c.detail}
-                  </a>
-                ) : (
-                  <p className="text-sm text-stone-700 mt-0.5">{c.detail}</p>
-                )}
+    <div>
+      <PageHeader
+        title="Kontak & Pemesanan"
+        subtitle="Sampaikan pertanyaan atau pesan Anda. Kami akan merespons melalui WhatsApp."
+        icon="📞"
+        image="https://images.unsplash.com/photo-1542010589005-d1eacc3918f2?w=1400&h=400&fit=crop&auto=format"
+        breadcrumbs={[{ label: 'Beranda', page: 'home' }, { label: 'Kontak' }]}
+        setPage={setPage}
+      />
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-8">
+          {/* Info */}
+          <div className="md:col-span-2 space-y-4">
+            {[
+              { icon: '📍', title: 'Alamat', detail: 'Desa Gattareng, Kec. Marioriwawo, Kab. Soppeng, Sulawesi Selatan' },
+              { icon: '📞', title: 'WhatsApp', detail: '+62 812-3456-7890', link: 'https://wa.me/6281234567890' },
+              { icon: '✉️', title: 'Email', detail: 'bumdes.coppoawi@gmail.com', link: 'mailto:bumdes.coppoawi@gmail.com' },
+              { icon: '🕐', title: 'Jam Operasional', detail: 'Senin – Sabtu: 08.00 – 16.00 WITA' },
+            ].map(c => (
+              <div key={c.title} className="flex gap-4 bg-white border border-earth-100 rounded-xl p-4 shadow-sm">
+                <div className="text-xl mt-0.5">{c.icon}</div>
+                <div>
+                  <div className="text-xs font-semibold text-stone-500 uppercase tracking-wide">{c.title}</div>
+                  {c.link ? (
+                    <a href={c.link} target="_blank" rel="noopener noreferrer" className="text-sm text-forest-700 hover:underline mt-0.5 block">
+                      {c.detail}
+                    </a>
+                  ) : (
+                    <p className="text-sm text-stone-700 mt-0.5">{c.detail}</p>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
 
-          {/* WA Direct */}
-          <a
-            href="https://wa.me/6281234567890"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 w-full py-3.5 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-xl transition-colors text-sm shadow-sm"
-          >
-            <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" /></svg>
-            Chat WhatsApp Langsung
-          </a>
-        </div>
+            {/* WA Direct */}
+            <a
+              href="https://wa.me/6281234567890"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 w-full py-3.5 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-xl transition-colors text-sm shadow-sm"
+            >
+              <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" /></svg>
+              Chat WhatsApp Langsung
+            </a>
+          </div>
 
-        {/* Form */}
-        <div className="md:col-span-3">
-          {sent ? (
-            <div className="bg-forest-50 border border-forest-200 rounded-2xl p-10 text-center">
-              <div className="text-4xl mb-4">✅</div>
-              <h3 className="text-lg font-bold text-forest-800 mb-2" style={{ fontFamily: 'Fraunces, serif' }}>Pesan Terkirim!</h3>
-              <p className="text-stone-500 text-sm">WhatsApp terbuka dengan pesan Anda. Kami akan segera merespons.</p>
-              <button onClick={() => setSent(false)} className="mt-5 text-sm font-medium text-forest-600 hover:underline">
-                Kirim pesan lain
-              </button>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="bg-white border border-earth-100 rounded-2xl p-7 shadow-sm space-y-5">
-              <h2 className="text-lg font-bold text-stone-800" style={{ fontFamily: 'Fraunces, serif' }}>Kirim Pesan</h2>
-              {[
-                { id: 'nama', label: 'Nama Lengkap *', type: 'text', placeholder: 'Masukkan nama Anda', required: true },
-                { id: 'telepon', label: 'No. WhatsApp', type: 'tel', placeholder: '08xxxxxxxxxx', required: false },
-              ].map(f => (
-                <div key={f.id}>
-                  <label className="block text-xs font-semibold text-stone-500 uppercase tracking-wide mb-1.5">{f.label}</label>
-                  <input
-                    type={f.type}
-                    required={f.required}
-                    placeholder={f.placeholder}
-                    value={form[f.id as keyof typeof form]}
-                    onChange={e => setForm(prev => ({ ...prev, [f.id]: e.target.value }))}
-                    className="w-full px-4 py-2.5 rounded-xl border border-earth-200 text-sm focus:outline-none focus:border-forest-400 focus:ring-2 focus:ring-forest-100 bg-cream-50"
+          {/* Form */}
+          <div className="md:col-span-3">
+            {sent ? (
+              <div className="bg-forest-50 border border-forest-200 rounded-2xl p-10 text-center">
+                <div className="text-4xl mb-4">✅</div>
+                <h3 className="text-lg font-bold text-forest-800 mb-2" style={{ fontFamily: 'Fraunces, serif' }}>Pesan Terkirim!</h3>
+                <p className="text-stone-500 text-sm">WhatsApp terbuka dengan pesan Anda. Kami akan segera merespons.</p>
+                <button onClick={() => setSent(false)} className="mt-5 text-sm font-medium text-forest-600 hover:underline">
+                  Kirim pesan lain
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="bg-white border border-earth-100 rounded-2xl p-7 shadow-sm space-y-5">
+                <h2 className="text-lg font-bold text-stone-800" style={{ fontFamily: 'Fraunces, serif' }}>Kirim Pesan</h2>
+                {[
+                  { id: 'nama', label: 'Nama Lengkap *', type: 'text', placeholder: 'Masukkan nama Anda', required: true },
+                  { id: 'telepon', label: 'No. WhatsApp', type: 'tel', placeholder: '08xxxxxxxxxx', required: false },
+                ].map(f => (
+                  <div key={f.id}>
+                    <label className="block text-xs font-semibold text-stone-500 uppercase tracking-wide mb-1.5">{f.label}</label>
+                    <input
+                      type={f.type}
+                      required={f.required}
+                      placeholder={f.placeholder}
+                      value={form[f.id as keyof typeof form]}
+                      onChange={e => setForm(prev => ({ ...prev, [f.id]: e.target.value }))}
+                      className="w-full px-4 py-2.5 rounded-xl border border-earth-200 text-sm focus:outline-none focus:border-forest-400 focus:ring-2 focus:ring-forest-100 bg-cream-50"
+                    />
+                  </div>
+                ))}
+                <div>
+                  <label className="block text-xs font-semibold text-stone-500 uppercase tracking-wide mb-1.5">Pesan / Pertanyaan *</label>
+                  <textarea
+                    required
+                    rows={5}
+                    placeholder="Tulis pesan atau pertanyaan Anda di sini..."
+                    value={form.pesan}
+                    onChange={e => setForm(prev => ({ ...prev, pesan: e.target.value }))}
+                    className="w-full px-4 py-2.5 rounded-xl border border-earth-200 text-sm focus:outline-none focus:border-forest-400 focus:ring-2 focus:ring-forest-100 resize-none bg-cream-50"
                   />
                 </div>
-              ))}
-              <div>
-                <label className="block text-xs font-semibold text-stone-500 uppercase tracking-wide mb-1.5">Pesan / Pertanyaan *</label>
-                <textarea
-                  required
-                  rows={5}
-                  placeholder="Tulis pesan atau pertanyaan Anda di sini..."
-                  value={form.pesan}
-                  onChange={e => setForm(prev => ({ ...prev, pesan: e.target.value }))}
-                  className="w-full px-4 py-2.5 rounded-xl border border-earth-200 text-sm focus:outline-none focus:border-forest-400 focus:ring-2 focus:ring-forest-100 resize-none bg-cream-50"
-                />
-              </div>
-              <button
-                type="submit"
-                className="w-full py-3.5 bg-forest-700 hover:bg-forest-600 text-white font-semibold rounded-xl transition-colors text-sm shadow-sm"
-              >
-                Kirim via WhatsApp
-              </button>
-              <p className="text-xs text-stone-400 text-center">Pesan akan diteruskan langsung ke WhatsApp kami</p>
-            </form>
-          )}
+                <button
+                  type="submit"
+                  className="w-full py-3.5 bg-forest-700 hover:bg-forest-600 text-white font-semibold rounded-xl transition-colors text-sm shadow-sm"
+                >
+                  Kirim via WhatsApp
+                </button>
+                <p className="text-xs text-stone-400 text-center">Pesan akan diteruskan langsung ke WhatsApp kami</p>
+              </form>
+            )}
+          </div>
         </div>
       </div>
     </div>
@@ -948,21 +1193,29 @@ function AdminLoginPage({ onLogin, setPage }: { onLogin: () => void; setPage: (p
   }
 
   return (
-    <div className="min-h-screen bg-forest-900 flex items-center justify-center px-4 relative overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden" style={{ background: 'linear-gradient(135deg, #0f3e22 0%, #166534 50%, #0c311a 100%)' }}>
+      {/* Background Photo */}
       <img
-        src="https://images.unsplash.com/photo-1500076001090-7a0b6041a2c7?w=1400&h=900&fit=crop&auto=format"
-        alt=""
-        className="absolute inset-0 w-full h-full object-cover opacity-10"
+        src="/bumdes_bg.png"
+        alt="Latar Belakang BUMDes"
+        className="absolute inset-0 w-full h-full object-cover opacity-35"
       />
-      <div className="relative w-full max-w-sm">
+      {/* Gradient Overlay from Home Page */}
+      <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, rgba(12,49,26,0.6) 0%, transparent 40%, rgba(12,49,26,0.9) 100%)' }} />
+      {/* Ambient Orbs */}
+      <div className="absolute top-0 right-0 w-96 h-96 rounded-full opacity-10 blur-3xl" style={{ background: 'radial-gradient(circle, #4ade80, transparent)' }} />
+      <div className="absolute bottom-0 left-0 w-72 h-72 rounded-full opacity-10 blur-3xl" style={{ background: 'radial-gradient(circle, #ffffff, transparent)' }} />
+      <div className="relative w-full max-w-sm z-10">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="w-14 h-14 bg-forest-600 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-4 shadow-lg">🌿</div>
-          <h1 className="text-xl font-bold text-white" style={{ fontFamily: 'Fraunces, serif' }}>Panel Admin</h1>
-          <p className="text-forest-300 text-sm mt-1">BUMDes Coppo Awi</p>
+          <div className="bg-white/95 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-5 shadow-[0_0_40px_rgba(34,197,94,0.3)] border-4 border-white/20">
+            <img src="/logo.png" alt="Logo BUMDes" className="w-16 h-16 object-contain" />
+          </div>
+          <h1 className="text-3xl font-bold text-white drop-shadow-xl" style={{ fontFamily: 'Fraunces, serif' }}>Panel Admin</h1>
+          <p className="text-forest-100 text-xs mt-2 font-semibold tracking-[0.2em] uppercase drop-shadow-md">BUMDes Coppo Awi</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-white rounded-2xl p-7 shadow-2xl space-y-5">
+        <form onSubmit={handleSubmit} className="bg-white/95 backdrop-blur-xl rounded-3xl p-7 shadow-2xl space-y-5 border border-white/20">
           <h2 className="text-lg font-bold text-stone-800" style={{ fontFamily: 'Fraunces, serif' }}>Masuk ke Sistem</h2>
 
           {error && (
@@ -1034,7 +1287,7 @@ function AdminLayout({ page, setPage, onLogout, children }: {
   const SidebarContent = () => (
     <div className="flex flex-col h-full">
       <div className="flex items-center gap-2.5 px-5 py-5 border-b border-forest-700">
-        <div className="w-8 h-8 bg-forest-500 rounded-lg flex items-center justify-center text-sm">🌿</div>
+        <img src="/logo.png" alt="Logo" className="w-8 h-8 object-contain brightness-0 invert opacity-90" />
         <div>
           <div className="text-xs text-forest-400">Panel Admin</div>
           <div className="text-sm font-bold text-white" style={{ fontFamily: 'Fraunces, serif' }}>BUMDes Coppo Awi</div>
@@ -1045,11 +1298,11 @@ function AdminLayout({ page, setPage, onLogout, children }: {
           <button
             key={n.page}
             onClick={() => { setPage(n.page); setSidebarOpen(false) }}
-            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-              page === n.page
-                ? 'bg-forest-600 text-white'
-                : 'text-forest-200 hover:bg-forest-700 hover:text-white'
-            }`}
+            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${page === n.page
+                ? 'text-white shadow-md'
+                : 'text-forest-100 hover:bg-forest-800 hover:text-white'
+              }`}
+            style={page === n.page ? { background: 'linear-gradient(135deg, #166534 0%, #ca8a04 100%)' } : {}}
           >
             <span className="text-base">{n.icon}</span>
             {n.label}
@@ -1076,7 +1329,7 @@ function AdminLayout({ page, setPage, onLogout, children }: {
   return (
     <div className="min-h-screen bg-stone-50 flex">
       {/* Desktop sidebar */}
-      <aside className="hidden md:flex flex-col w-56 bg-forest-900 flex-shrink-0 fixed h-full z-20">
+      <aside className="hidden md:flex flex-col w-56 flex-shrink-0 fixed h-full z-20" style={{ background: 'linear-gradient(180deg, #14532d 0%, #064e3b 100%)' }}>
         <SidebarContent />
       </aside>
 
@@ -1084,7 +1337,7 @@ function AdminLayout({ page, setPage, onLogout, children }: {
       {sidebarOpen && (
         <div className="md:hidden fixed inset-0 z-40 flex">
           <div className="fixed inset-0 bg-black/50" onClick={() => setSidebarOpen(false)} />
-          <aside className="relative w-56 bg-forest-900 flex flex-col z-50">
+          <aside className="relative w-56 flex flex-col z-50" style={{ background: 'linear-gradient(180deg, #14532d 0%, #064e3b 100%)' }}>
             <SidebarContent />
           </aside>
         </div>
@@ -1108,7 +1361,7 @@ function AdminLayout({ page, setPage, onLogout, children }: {
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-full bg-forest-700 flex items-center justify-center text-xs text-white font-semibold">A</div>
+            <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs text-white font-bold shadow-sm" style={{ background: 'linear-gradient(135deg, #166534 0%, #ca8a04 100%)' }}>A</div>
             <span className="text-xs text-stone-500 hidden sm:block">Administrator</span>
           </div>
         </header>
@@ -1133,14 +1386,17 @@ function AdminDashboard({ products, news, setPage }: {
     { label: 'Total Produk', value: products.length, icon: '🛒', color: 'bg-forest-50 border-forest-200 text-forest-700' },
     { label: 'Unit Usaha', value: 4, icon: '🏪', color: 'bg-amber-50 border-amber-200 text-amber-700' },
     { label: 'Total Stok', value: totalStock, icon: '📦', color: 'bg-earth-50 border-earth-200 text-earth-700' },
-    { label: 'Berita Aktif', value: news.length, icon: '📰', color: 'bg-blue-50 border-blue-200 text-blue-700' },
+    { label: 'Berita Aktif', value: news.length, icon: '📰', color: 'bg-forest-50 border-forest-200 text-forest-700' },
   ]
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-bold text-stone-800" style={{ fontFamily: 'Fraunces, serif' }}>Dashboard</h1>
-        <p className="text-stone-400 text-sm">Selamat datang di panel admin BUMDes Coppo Awi</p>
+      <div className="rounded-2xl p-6 shadow-sm border border-stone-200 relative overflow-hidden bg-white">
+        <div className="absolute inset-0 opacity-15" style={{ background: 'linear-gradient(135deg, #166534 0%, #ca8a04 100%)' }} />
+        <div className="relative z-10">
+          <h1 className="text-2xl font-bold text-stone-800" style={{ fontFamily: 'Fraunces, serif' }}>Dashboard</h1>
+          <p className="text-stone-600 text-sm mt-1">Selamat datang di panel admin BUMDes Coppo Awi</p>
+        </div>
       </div>
 
       {/* Stats */}
@@ -1183,7 +1439,7 @@ function AdminDashboard({ products, news, setPage }: {
               { label: 'Tambah Produk', icon: '➕', page: 'admin-products' as Page, color: 'bg-forest-50 hover:bg-forest-100 text-forest-700 border-forest-200' },
               { label: 'Tambah Berita', icon: '📝', page: 'admin-news' as Page, color: 'bg-amber-50 hover:bg-amber-100 text-amber-700 border-amber-200' },
               { label: 'Lihat Katalog', icon: '🛍️', page: 'catalog' as Page, color: 'bg-earth-50 hover:bg-earth-100 text-earth-700 border-earth-200' },
-              { label: 'Kelola Berita', icon: '📰', page: 'admin-news' as Page, color: 'bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200' },
+              { label: 'Kelola Berita', icon: '📰', page: 'admin-news' as Page, color: 'bg-forest-50 hover:bg-forest-100 text-forest-700 border-forest-200' },
             ].map(a => (
               <button
                 key={a.label}
@@ -1291,7 +1547,8 @@ function AdminProducts({ products, onSave, onDelete }: {
         </div>
         <button
           onClick={openAdd}
-          className="px-4 py-2 bg-forest-700 text-white text-sm font-medium rounded-xl hover:bg-forest-600 transition-colors shadow-sm"
+          className="px-4 py-2 text-white text-sm font-medium rounded-xl transition-all hover:opacity-90 shadow-sm"
+          style={{ background: 'linear-gradient(135deg, #166534 0%, #ca8a04 100%)' }}
         >
           + Tambah Produk
         </button>
@@ -1432,7 +1689,7 @@ function AdminProducts({ products, onSave, onDelete }: {
               </label>
 
               <div className="flex gap-3 pt-2">
-                <button type="submit" className="flex-1 py-2.5 bg-forest-700 text-white text-sm font-semibold rounded-xl hover:bg-forest-600 transition-colors">
+                <button type="submit" className="flex-1 py-2.5 text-white text-sm font-semibold rounded-xl transition-all hover:opacity-90 shadow-sm" style={{ background: 'linear-gradient(135deg, #166534 0%, #ca8a04 100%)' }}>
                   {modal.editing ? 'Simpan Perubahan' : 'Tambah Produk'}
                 </button>
                 <button type="button" onClick={() => setModal({ open: false, editing: null })} className="px-5 py-2.5 border border-stone-200 text-stone-600 text-sm font-medium rounded-xl hover:bg-stone-50 transition-colors">
@@ -1497,7 +1754,7 @@ function AdminNews({ news, onSave, onDelete }: {
           <h1 className="text-xl font-bold text-stone-800" style={{ fontFamily: 'Fraunces, serif' }}>Kelola Berita</h1>
           <p className="text-stone-400 text-sm">{news.length} berita/kegiatan</p>
         </div>
-        <button onClick={openAdd} className="px-4 py-2 bg-forest-700 text-white text-sm font-medium rounded-xl hover:bg-forest-600 transition-colors shadow-sm">
+        <button onClick={openAdd} className="px-4 py-2 text-white text-sm font-medium rounded-xl transition-all hover:opacity-90 shadow-sm" style={{ background: 'linear-gradient(135deg, #166534 0%, #ca8a04 100%)' }}>
           + Tambah Berita
         </button>
       </div>
@@ -1570,7 +1827,7 @@ function AdminNews({ news, onSave, onDelete }: {
                 {file && <p className="text-xs text-forest-600 mt-1">Akan diunggah: {file.name}</p>}
               </div>
               <div className="flex gap-3 pt-2">
-                <button type="submit" className="flex-1 py-2.5 bg-forest-700 text-white text-sm font-semibold rounded-xl hover:bg-forest-600 transition-colors">
+                <button type="submit" className="flex-1 py-2.5 text-white text-sm font-semibold rounded-xl transition-all hover:opacity-90 shadow-sm" style={{ background: 'linear-gradient(135deg, #166534 0%, #ca8a04 100%)' }}>
                   {modal.editing ? 'Simpan Perubahan' : 'Tambah Berita'}
                 </button>
                 <button type="button" onClick={() => setModal({ open: false, editing: null })} className="px-5 py-2.5 border border-stone-200 text-stone-600 text-sm font-medium rounded-xl hover:bg-stone-50 transition-colors">
@@ -1585,11 +1842,231 @@ function AdminNews({ news, onSave, onDelete }: {
   )
 }
 
+// ─── News Page ─────────────────────────────────────────────────────────────
+
+const NEWS_CATEGORIES = ['Semua', 'Prestasi', 'Digitalisasi', 'Kegiatan', 'Pertanian', 'Sosial']
+
+function NewsPage({ news, setPage, setSelectedNews }: {
+  news: NewsItem[]
+  setPage: (p: Page) => void
+  setSelectedNews: (n: NewsItem) => void
+}) {
+  const [search, setSearch] = useState('')
+  const [activeCategory, setActiveCategory] = useState('Semua')
+
+  const filtered = news.filter(n => {
+    const matchCat = activeCategory === 'Semua' || n.category === activeCategory
+    const matchSearch = n.title.toLowerCase().includes(search.toLowerCase()) ||
+      n.excerpt.toLowerCase().includes(search.toLowerCase())
+    return matchCat && matchSearch
+  })
+
+  const handleOpen = (item: NewsItem) => {
+    setSelectedNews(item)
+    setPage('news-detail')
+  }
+
+  return (
+    <div className="pb-12 min-h-screen" style={{ background: 'linear-gradient(180deg, #f0fdf4 0%, #fefce8 100%)' }}>
+      <PageHeader
+        title="Berita & Artikel"
+        subtitle="Ikuti perkembangan terbaru kegiatan, prestasi, dan program BUMDes Coppo Awi."
+        icon="📰"
+        image="https://images.unsplash.com/photo-1500076001090-7a0b6041a2c7?w=1400&h=400&fit=crop&auto=format"
+        breadcrumbs={[{ label: 'Beranda', page: 'home' }, { label: 'Berita' }]}
+        setPage={setPage}
+      />
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+        {/* Search & Filter */}
+        <div className="flex flex-col sm:flex-row gap-4 mb-8">
+          <div className="relative flex-1">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-base">🔍</span>
+            <input
+              type="text"
+              placeholder="Cari berita..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-earth-200 bg-white text-sm text-stone-700 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-forest-300 focus:border-forest-400 transition"
+            />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {NEWS_CATEGORIES.map(cat => (
+              <button
+                key={cat}
+                onClick={() => setActiveCategory(cat)}
+                className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all duration-150 border ${activeCategory === cat
+                    ? 'text-white border-transparent shadow-sm'
+                    : 'bg-white text-stone-600 border-earth-200 hover:border-forest-300 hover:text-forest-700'
+                  }`}
+                style={activeCategory === cat ? { background: 'linear-gradient(135deg, #166534 0%, #ca8a04 100%)' } : {}}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Articles Grid */}
+        {filtered.length === 0 ? (
+          <div className="text-center py-20 text-stone-400">
+            <div className="text-5xl mb-4">📰</div>
+            <p className="text-sm">Tidak ada berita yang ditemukan.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filtered.map((item, idx) => (
+              <button
+                key={item.id}
+                onClick={() => handleOpen(item)}
+                className="group text-left bg-white rounded-2xl overflow-hidden border border-earth-100 hover:border-forest-300 shadow-sm hover:shadow-lg transition-all duration-200 hover:-translate-y-1"
+              >
+                <div className="aspect-[16/9] overflow-hidden bg-earth-50 relative">
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    loading="lazy"
+                  />
+                  {idx === 0 && activeCategory === 'Semua' && (
+                    <span className="absolute top-3 left-3 bg-forest-600 text-white text-xs font-bold px-2.5 py-1 rounded-full">
+                      Terbaru
+                    </span>
+                  )}
+                  <span className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm text-stone-600 text-xs font-medium px-2.5 py-1 rounded-full border border-earth-100">
+                    {item.category}
+                  </span>
+                </div>
+                <div className="p-5">
+                  <p className="text-xs text-stone-400 mb-2">{fmtDate(item.date)}</p>
+                  <h2 className="font-bold text-stone-800 text-sm leading-snug mb-2 group-hover:text-forest-700 transition-colors line-clamp-2" style={{ fontFamily: 'Fraunces, serif' }}>
+                    {item.title}
+                  </h2>
+                  <p className="text-stone-500 text-xs leading-relaxed line-clamp-3">{item.excerpt}</p>
+                  <div className="mt-4 flex items-center justify-between">
+                    <span className="text-xs text-stone-400">{item.author ?? 'Tim Redaksi'}</span>
+                    <span className="text-xs font-semibold text-forest-700 group-hover:underline">Baca →</span>
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+// ─── News Detail Page ───────────────────────────────────────────────────────
+
+function NewsDetailPage({ item, news, setPage, setSelectedNews }: {
+  item: NewsItem
+  news: NewsItem[]
+  setPage: (p: Page) => void
+  setSelectedNews: (n: NewsItem) => void
+}) {
+  const related = news.filter(n => n.id !== item.id && n.category === item.category).slice(0, 3)
+  const paragraphs = (item.content ?? item.excerpt).split('\n\n')
+
+  return (
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10">
+      {/* Back button */}
+      <button
+        onClick={() => setPage('news')}
+        className="inline-flex items-center gap-2 text-forest-700 hover:text-forest-600 text-sm font-medium mb-8 group"
+      >
+        <span className="group-hover:-translate-x-1 transition-transform">←</span>
+        Kembali ke Berita
+      </button>
+
+      {/* Article Header */}
+      <div className="mb-6">
+        <div className="flex flex-wrap items-center gap-2 mb-4">
+          <span className="bg-forest-100 text-forest-700 text-xs font-semibold px-3 py-1 rounded-full border border-forest-200">
+            {item.category}
+          </span>
+          <span className="text-stone-400 text-xs">{fmtDate(item.date)}</span>
+          {item.author && <span className="text-stone-400 text-xs">· ✍️ {item.author}</span>}
+        </div>
+        <h1 className="text-2xl sm:text-4xl font-bold text-stone-900 leading-tight mb-4" style={{ fontFamily: 'Fraunces, serif' }}>
+          {item.title}
+        </h1>
+        <p className="text-stone-500 text-base leading-relaxed border-l-4 border-forest-400 pl-4 italic">
+          {item.excerpt}
+        </p>
+      </div>
+
+      {/* Hero Image */}
+      <div className="rounded-2xl overflow-hidden aspect-[16/7] bg-earth-100 mb-8 shadow-md">
+        <img
+          src={item.image}
+          alt={item.title}
+          className="w-full h-full object-cover"
+        />
+      </div>
+
+      {/* Article Body */}
+      <article className="prose prose-stone max-w-none">
+        {paragraphs.map((para, i) => (
+          <p key={i} className="text-stone-700 text-sm sm:text-base leading-relaxed mb-5">
+            {para}
+          </p>
+        ))}
+      </article>
+
+      {/* Share / action bar */}
+      <div className="mt-10 pt-6 border-t border-earth-100 flex flex-wrap items-center justify-between gap-4">
+        <button
+          onClick={() => setPage('news')}
+          className="text-sm font-medium text-forest-700 hover:text-forest-600 border border-forest-300 hover:border-forest-400 px-5 py-2.5 rounded-xl transition-colors"
+        >
+          ← Lihat Berita Lainnya
+        </button>
+        <a
+          href={`https://wa.me/?text=${encodeURIComponent(item.title + ' - BUMDes Coppo Awi')}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 text-sm font-medium bg-green-600 hover:bg-green-500 text-white px-5 py-2.5 rounded-xl transition-colors"
+        >
+          💬 Bagikan via WhatsApp
+        </a>
+      </div>
+
+      {/* Related Articles */}
+      {related.length > 0 && (
+        <section className="mt-12">
+          <h2 className="text-xl font-bold text-stone-800 mb-5" style={{ fontFamily: 'Fraunces, serif' }}>Artikel Terkait</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {related.map(r => (
+              <button
+                key={r.id}
+                onClick={() => { setSelectedNews(r); window.scrollTo({ top: 0, behavior: 'smooth' }) }}
+                className="group text-left bg-white rounded-2xl overflow-hidden border border-earth-100 hover:border-forest-300 shadow-sm hover:shadow-md transition-all duration-200"
+              >
+                <div className="aspect-[16/9] overflow-hidden">
+                  <img src={r.image} alt={r.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                </div>
+                <div className="p-4">
+                  <p className="text-xs text-stone-400 mb-1">{fmtDate(r.date)}</p>
+                  <h3 className="font-bold text-stone-800 text-xs leading-snug group-hover:text-forest-700 transition-colors line-clamp-2" style={{ fontFamily: 'Fraunces, serif' }}>
+                    {r.title}
+                  </h3>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  )
+}
+
 // ─── Main App ───────────────────────────────────────────────────────────────
 
 function AppContent() {
   const [page, setPage] = useState<Page>(() => window.location.pathname === '/admin' ? 'admin-login' : 'home')
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
+  const [selectedNews, setSelectedNews] = useState<NewsItem | null>(null)
   const [isAdmin, setIsAdmin] = useState(false)
   const queryClient = useQueryClient()
   const productsQuery = useListProducts()
@@ -1665,7 +2142,7 @@ function AppContent() {
 
   // Public pages
   return (
-    <div className="min-h-screen bg-cream-50 flex flex-col">
+    <div className="min-h-screen flex flex-col">
       <Navbar page={page} setPage={navigate} />
       <main className="flex-1">
         {page === 'home' && (
@@ -1683,9 +2160,16 @@ function AppContent() {
             setSelectedProduct={setSelectedProduct}
           />
         )}
-        {page === 'contact' && <ContactPage />}
+        {page === 'news' && (
+          <NewsPage news={news} setPage={navigate} setSelectedNews={setSelectedNews} />
+        )}
+        {page === 'news-detail' && selectedNews && (
+          <NewsDetailPage item={selectedNews} news={news} setPage={navigate} setSelectedNews={setSelectedNews} />
+        )}
+        {page === 'contact' && <ContactPage setPage={navigate} />}
       </main>
       <Footer setPage={navigate} />
+      <BackToTop />
     </div>
   )
 }

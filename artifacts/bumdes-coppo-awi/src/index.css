@@ -1,62 +1,93 @@
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
 @import 'tailwindcss';
 
 @theme {
   --font-display: 'Fraunces', Georgia, serif;
   --font-sans: 'Outfit', system-ui, sans-serif;
 
-  --color-forest-50:  #f0faf2;
-  --color-forest-100: #d6f5de;
-  --color-forest-200: #aeeabd;
-  --color-forest-300: #77d697;
-  --color-forest-400: #4aba72;
-  --color-forest-500: #2e9c55;
-  --color-forest-600: #227c42;
-  --color-forest-700: #1d6237;
-  --color-forest-800: #1a4e2e;
-  --color-forest-900: #173f26;
+  /* ── Hijau Muda (lime-green) ─────────────────────────────── */
+  --color-forest-50:  #f0fdf4;
+  --color-forest-100: #dcfce7;
+  --color-forest-200: #bbf7d0;
+  --color-forest-300: #86efac;
+  --color-forest-400: #4ade80;
+  --color-forest-500: #22c55e;
+  --color-forest-600: #16a34a;
+  --color-forest-700: #15803d;
+  --color-forest-800: #166534;
+  --color-forest-900: #14532d;
 
-  --color-earth-50:  #fbf6ef;
-  --color-earth-100: #f4e8d6;
-  --color-earth-200: #e8ceac;
-  --color-earth-300: #d9ae7c;
-  --color-earth-400: #cc9157;
-  --color-earth-500: #b97638;
-  --color-earth-600: #9b5f2d;
-  --color-earth-700: #7d4a25;
-  --color-earth-800: #623a1d;
-  --color-earth-900: #4d2e17;
+  /* ── Kuning / Gold ───────────────────────────────────────── */
+  --color-earth-50:  #fefce8;
+  --color-earth-100: #fef9c3;
+  --color-earth-200: #fef08a;
+  --color-earth-300: #fde047;
+  --color-earth-400: #facc15;
+  --color-earth-500: #eab308;
+  --color-earth-600: #ca8a04;
+  --color-earth-700: #a16207;
+  --color-earth-800: #854d0e;
+  --color-earth-900: #713f12;
 
-  --color-cream-50:  #fdfaf5;
-  --color-cream-100: #f9f3e5;
-  --color-cream-200: #f1e4c5;
+  /* ── Latar Belakang Mint ─────────────────────────────────── */
+  --color-cream-50:  #f0fdf7;
+  --color-cream-100: #f7fefb;
+  --color-cream-200: #e0faf0;
 }
 
+/* ── Dasar ──────────────────────────────────────────────────── */
 html {
   font-family: 'Outfit', system-ui, sans-serif;
   scroll-behavior: smooth;
-  background-color: #fdfaf5;
+  background-color: #f0fdf7;
+}
+
+body {
+  background: linear-gradient(160deg, #f0fdf4 0%, #fefce8 50%, #f0fdf7 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
 }
 
 h1, h2, h3, h4 {
   font-family: 'Fraunces', Georgia, serif;
 }
 
-::-webkit-scrollbar {
-  width: 5px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
+/* ── Scrollbar ──────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: #77d697;
+  background: linear-gradient(to bottom, #22c55e, #166534);
   border-radius: 4px;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: #4aba72;
+::-webkit-scrollbar-thumb:hover { background: #22c55e; }
+
+/* ── Gradient Utilities ─────────────────────────────────────── */
+.gradient-brand {
+  background: linear-gradient(135deg, #166534 0%, #22c55e 100%);
 }
 
+.gradient-hero {
+  background: linear-gradient(135deg, #0f3e22 0%, #166534 50%, #0c311a 100%);
+}
+
+.gradient-text {
+  background: linear-gradient(90deg, #22c55e, #4ade80);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-btn {
+  background: linear-gradient(90deg, #166534, #22c55e 50%, #4ade80);
+  background-size: 200% auto;
+  transition: background-position 0.4s ease;
+}
+.gradient-btn:hover {
+  background-position: right center;
+}
+
+/* ── Line Clamp ─────────────────────────────────────────────── */
 .line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -68,4 +99,40 @@ h1, h2, h3, h4 {
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* ── Card hover glow ────────────────────────────────────────── */
+.card-glow:hover {
+  box-shadow: 0 8px 30px rgba(34, 197, 94, 0.15), 0 2px 8px rgba(250, 204, 21, 0.1);
+}
+
+/* ── Animated gradient border ───────────────────────────────── */
+.border-gradient {
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  position: relative;
+}
+.border-gradient::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #166534, #4ade80);
+  z-index: -1;
+}
+
+/* ── Top bar gradient ───────────────────────────────────────── */
+.topbar-gradient {
+  background: linear-gradient(90deg, #0c311a 0%, #0f3e22 50%, #166534 100%);
+}
+
+/* ── Navbar bottom accent ───────────────────────────────────── */
+.navbar-accent::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #166534, #22c55e 40%, #4ade80 100%);
 }

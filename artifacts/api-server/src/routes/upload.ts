@@ -1,34 +1,34 @@
 import { Router } from "express";
 import multer from "multer";
-import path from "path";
-import fs from "fs";
+import { uploadFile } from "@workspace/supabase/storage";
 
 const router = Router();
 
-const uploadDir = path.join(process.cwd(), "uploads");
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
+// Simpan file di memori (RAM), bukan di disk lokal
+// Buffer ini kemudian akan dikirim langsung ke Supabase Storage
+const upload = multer({ storage: multer.memoryStorage() });
 
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, uploadDir);
-  },
-  filename: function (req, file, cb) {
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    cb(null, uniqueSuffix + path.extname(file.originalname));
-  }
-});
-
-const upload = multer({ storage: storage });
-
-router.post("/upload", upload.single("image"), (req, res) => {
+router.post("/upload", upload.single("image"), async (req, res) => {
   if (!req.file) {
-    res.status(400).json({ error: "No file uploaded" });
+    res.status(400).json({ error: "Tidak ada file yang diunggah" });
     return;
   }
-  const fileUrl = `/uploads/${req.file.filename}`;
-  res.json({ url: fileUrl });
+
+  try {
+    // Unggah file ke Supabase Storage dan dapatkan URL publiknya
+    const publicUrl = await uploadFile(
+      req.file.buffer,
+      req.file.originalname,
+      req.file.mimetype
+    );
+
+    res.json({ url: publicUrl });
+  } catch (err: any) {
+    console.error("[Upload] Gagal mengunggah ke Supabase:", err.message);
+    res.status(500).json({
+      error: "Gagal mengunggah file. Pastikan SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, dan bucket 'images' sudah dikonfigurasi.",
+    });
+  }
 });
 
 export default router;
