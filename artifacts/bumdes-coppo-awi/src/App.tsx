@@ -397,7 +397,7 @@ function Footer({ setPage }: { setPage: (p: Page) => void }) {
         </div>
 
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-green-100/50">
-          <p>© 2024 BUMDes Coppo Awi. Hak cipta dilindungi.</p>
+          <p>© 2026 BUMDes Coppo Awi. Hak cipta dilindungi.</p>
           <div className="flex items-center gap-2">
             <span className="text-[10px] uppercase tracking-wider">Dikembangkan oleh</span>
             <div className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-white font-medium">
