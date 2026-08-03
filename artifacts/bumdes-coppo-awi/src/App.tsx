@@ -400,9 +400,10 @@ function Footer({ setPage }: { setPage: (p: Page) => void }) {
           <p>© 2024 BUMDes Coppo Awi. Hak cipta dilindungi.</p>
           <div className="flex items-center gap-2">
             <span className="text-[10px] uppercase tracking-wider">Dikembangkan oleh</span>
-            <span className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-white font-medium">
-              KKN Tematik UNHAS
-            </span>
+            <div className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-white font-medium">
+              <img src="/unipol.png" alt="Logo UNIPOL" className="h-5 w-5 object-contain bg-white rounded-full p-0.5" />
+              <span>KKN Tematik UNIPOL 2026</span>
+            </div>
           </div>
         </div>
       </div>
