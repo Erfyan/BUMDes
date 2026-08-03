@@ -261,7 +261,7 @@ function Navbar({ page, setPage }: { page: Page; setPage: (p: Page) => void }) {
             </div>
 
             {/* Desktop nav */}
-            <div className="hidden md:flex items-center gap-0.5">
+            <div className="hidden lg:flex items-center gap-0.5">
               {navLinks.map(l => (
                 <button
                   key={l.page}
@@ -284,7 +284,7 @@ function Navbar({ page, setPage }: { page: Page; setPage: (p: Page) => void }) {
 
             {/* Mobile hamburger */}
             <button
-              className="md:hidden p-2 rounded-xl hover:bg-forest-50 transition-colors"
+              className="lg:hidden p-2 rounded-xl hover:bg-forest-50 transition-colors"
               onClick={() => setOpen(!open)}
               aria-label="Toggle menu"
             >
@@ -298,7 +298,7 @@ function Navbar({ page, setPage }: { page: Page; setPage: (p: Page) => void }) {
 
           {/* Mobile menu */}
           {open && (
-            <div className="md:hidden pb-4 border-t border-forest-100 mt-1 pt-3 space-y-1">
+            <div className="lg:hidden pb-4 border-t border-forest-100 mt-1 pt-3 space-y-1">
               {navLinks.map(l => (
                 <button
                   key={l.page}
@@ -1330,13 +1330,13 @@ function AdminLayout({ page, setPage, onLogout, children }: {
   return (
     <div className="min-h-screen bg-stone-50 flex">
       {/* Desktop sidebar */}
-      <aside className="hidden md:flex flex-col w-56 flex-shrink-0 fixed h-full z-20" style={{ background: 'linear-gradient(180deg, #14532d 0%, #064e3b 100%)' }}>
+      <aside className="hidden lg:flex flex-col w-56 flex-shrink-0 fixed h-full z-20" style={{ background: 'linear-gradient(180deg, #14532d 0%, #064e3b 100%)' }}>
         <SidebarContent />
       </aside>
 
       {/* Mobile sidebar */}
       {sidebarOpen && (
-        <div className="md:hidden fixed inset-0 z-40 flex">
+        <div className="lg:hidden fixed inset-0 z-40 flex">
           <div className="fixed inset-0 bg-black/50" onClick={() => setSidebarOpen(false)} />
           <aside className="relative w-56 flex flex-col z-50" style={{ background: 'linear-gradient(180deg, #14532d 0%, #064e3b 100%)' }}>
             <SidebarContent />
@@ -1345,11 +1345,11 @@ function AdminLayout({ page, setPage, onLogout, children }: {
       )}
 
       {/* Main */}
-      <div className="flex-1 md:ml-56 min-h-screen flex flex-col">
+      <div className="flex-1 lg:ml-56 min-h-screen flex flex-col">
         {/* Top bar */}
         <header className="bg-white border-b border-stone-200 px-4 sm:px-6 h-14 flex items-center gap-3 sticky top-0 z-10">
           <button
-            className="md:hidden p-1.5 rounded-lg hover:bg-stone-100 transition-colors"
+            className="lg:hidden p-1.5 rounded-lg hover:bg-stone-100 transition-colors"
             onClick={() => setSidebarOpen(true)}
           >
             <svg className="w-5 h-5 text-stone-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
